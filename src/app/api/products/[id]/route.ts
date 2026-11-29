@@ -3,7 +3,6 @@ import path from 'path';
 import { writeFile, rm } from 'fs/promises';
 import { executeQuery } from '@/lib/db';
 import { type ProductData } from '@/types/product';
-import { buffer } from 'stream/consumers';
 
 type Product = ProductData;
 
@@ -40,25 +39,30 @@ export async function GET(
 }
 
 export async function PUT(
-  request:NextRequest,
-  context: { params: Promise<{ id: string}>}
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
 ) {
+  // URLのパラメータからIDを取得
   const { id } = await context.params;
+
+  // IDを数値に変換
   const productId = parseInt(id, 10);
 
   try {
+    // 既存の商品データを取得（存在確認）
     const existing = await executeQuery<Product>(
       'SELECT * FROM products WHERE id = ?;',
       [productId]
     );
-    if(existing.length === 0) {
+    if (existing.length === 0) {
       return NextResponse.json(
         { message: '商品が見つかりませんでした。' },
         { status: 404 }
       );
     }
-    const currentProduct = existing[0];
+    const currentProduct = existing[0]; // 現状の商品データを取得
 
+    // 画像ファイルを含むフォームデータを取得
     const formData = await request.formData();
     const name = formData.get('name')?.toString().trim() || '';
     const file = formData.get('imageFile') as File | null;
@@ -67,40 +71,47 @@ export async function PUT(
     const stock = Number(formData.get('stock'));
     const isFeatured = formData.get('isFeatured') === 'on';
 
+    // 入力値のバリデーション（画像ファイルなしは許容）
     if (!name?.trim() || isNaN(price) || isNaN(stock)) {
       return NextResponse.json({ message: '必須項目が不足しています。' }, { status: 400 });
     }
 
+    // 新旧の画像ファイル名
     const oldFileName = currentProduct.image_url;
     let newFileName = oldFileName; // 暫定的に既存ファイル名
 
+    // 新しい画像ファイルがアップロードされた場合
     if (file && file.size > 0) {
+      // 拡張子を安全に取得
       const ext = file.name.split('.').pop();
       if (!ext || !['jpg', 'jpeg', 'png'].includes(ext.toLowerCase())) {
-        return NextResponse.json(
-          { message: '対応していないファイル形式です。' },
-          { status: 400 });
+        return NextResponse.json({ message: '対応していないファイル形式です。' }, { status: 400 });
       }
 
-      const timestamp = Date.now();
-      const random = Math.floor(Math.random() * 10000);
+      // 重複しないファイル名を生成
+      const timestamp = Date.now(); // 現在の日付
+      const random = Math.floor(Math.random() * 10000); // 0～9999の乱数
       newFileName = `${timestamp}_${random}.${ext}`;
 
+      // 保存先のファイルパスを構築
       const newFilePath = path.join(process.cwd(), 'public/uploads', newFileName);
 
+      // 新しいファイルを保存
       const buffer = Buffer.from(await file.arrayBuffer());
       await writeFile(newFilePath, buffer);
 
-      if(oldFileName) {
+      // 既存の画像ファイルがあれば削除
+      if (oldFileName) {
         const oldFilePath = path.join(process.cwd(), 'public/uploads', oldFileName);
-        try {
+        try { // ファイルを削除
           await rm(oldFilePath);
-        } catch (err){
+        } catch (err) {
           console.error('画像ファイル削除エラー：', err);
         }
       }
     }
 
+    // 商品情報をproductsテーブルで更新
     await executeQuery(`
       UPDATE products
       SET name = ?, image_url = ?, description = ?, price = ?, stock = ?, is_featured = ?
@@ -108,8 +119,7 @@ export async function PUT(
     `, [name, newFileName ?? null, description, price, stock, isFeatured ? 1 : 0, productId]);
 
     return NextResponse.json({ message: '商品を編集しました。' }, { status: 200 });
-  }
-  catch (err) {
+  } catch (err) {
     console.error('商品更新エラー：', err);
     return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
   }

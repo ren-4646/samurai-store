@@ -7,7 +7,7 @@ import DeleteLink from '@/app/admin/products/DeleteLink';
 type Product = Pick<ProductData, 'id' | 'name' | 'price' | 'stock' | 'updated_at'>;
 
 // 商品一覧ページに必要なデータ群
-type ProductsPageData = {
+interface ProductsPageData {
   products: Product[];
   pagination: {
     currentPage: number;

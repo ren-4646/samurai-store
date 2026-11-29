@@ -39,7 +39,7 @@ export async function middleware(request:NextRequest) {
     }
 
     if(adminPages.some((path) => pathname.startsWith(path))) {
-        if(!user.idAdmin) {
+        if(!user.isAdmin) {
             return redirectToLogin(request);
         }
     }
