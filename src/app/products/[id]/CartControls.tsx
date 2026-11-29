@@ -1,45 +1,36 @@
-'use client'; // クライアント（ブラウザ）側で動作
+'use client';
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCart, CartItem } from '@/hooks/useCart';
 
-// カート制御用コンポーネントに渡すデータ（props）の型定義
 type CartControlsProps = {
   cartItem: Omit<CartItem, 'quantity'>;
   stock: number;
   loggedIn: boolean;
 };
 
-// カート制御用コンポーネント（商品詳細ページ専用）
 export default function CartControls({ cartItem, stock, loggedIn }: CartControlsProps) {
   const router = useRouter();
   const { addItem, isInCart } = useCart();
-  const inCart = isInCart(cartItem.id); // カートに追加済みか
+  const inCart = isInCart(cartItem.id);
 
-  // 数量の選択状態
   const [quantity, setQuantity] = useState(1);
 
-  // 数量セレクトボックスのオプションを生成
   const quantityOptions = [];
-  for (let i = 1; i <= Math.min(stock, 10); i++) { // 最大10個まで
+  for (let i = 1; i <= Math.min(stock, 10); i++) {
     quantityOptions.push(<option key={i} value={i}>{i}</option>);
   }
 
-  // カートボタン押下時のイベントハンドラ
   const handleCart = () => {
-    // 選択されている数量をカートに追加
     addItem({...cartItem}, quantity);
   };
 
-  // 購入手続きボタン押下時のイベントハンドラ
   const handleOrder = () => {
-    // カートに商品が追加されていない場合のみ追加
     if (!inCart) {
       addItem({ ...cartItem }, quantity);
     }
 
-    // 注文確認ページへ遷移
     router.push('/order-confirm');
   };
 

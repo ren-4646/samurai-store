@@ -37,6 +37,7 @@ export default function ProductCard({
     const handleCart = () => {
       addItem({ id, title, price, imageUrl });
     };
+
     const finalImageUrl = imageUrl ? `/uploads/${imageUrl}` : '/images/no-image.jpg';
 
     const displayStars = (avgRating: number) => {

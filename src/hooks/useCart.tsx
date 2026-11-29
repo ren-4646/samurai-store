@@ -34,10 +34,9 @@ export function useCart() {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  // カート内の状態を管理する配列
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    // ローカルストレージからカート情報を取得（初回のみ）
-    if (typeof window === 'undefined') return []; // ブラウザでなければスキップ
+
+    if (typeof window === 'undefined') return [];
     try {
       const storedCart = localStorage.getItem(STORAGE_KEY);
       return storedCart ? JSON.parse(storedCart) : [];
@@ -48,7 +47,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return; // ブラウザでなければスキップ
+    if (typeof window === 'undefined') return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
     } catch (error) {
@@ -58,14 +57,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback((targetProduct: Omit<CartItem, 'quantity'>, addQuantity = 1) => {
     setCartItems((prevCart) => {
-      // すでにカート内に存在する商品かチェック
       const isInCart = prevCart.find((item) => item.id === targetProduct.id);
 
-      if (isInCart) { // 既存商品なら数量を増やす
+      if (isInCart) {
         return prevCart.map((item) =>
           item.id === targetProduct.id ? { ...item, quantity: item.quantity + addQuantity } : item
         );
-      } else { // 新規商品なら追加
+      } else {
         return [...prevCart, { ...targetProduct, quantity: addQuantity }];
       }
     });
@@ -75,19 +73,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartItems(prevCart => prevCart.filter(p => p.id !== targetId));
   }, []);
 
-  // カートを空にする関数
   const clearCart = useCallback(() => {
     setCartItems([]);
   }, []);
 
   const updateQuantity = useCallback((targetId: string, newQuantity: number) => {
-    // カート配列
     setCartItems((prevCart) => {
-      if (newQuantity > 0) { // 数量が1以上の場合のみ更新
+      if (newQuantity > 0) {
         return prevCart.map((item) =>
           item.id === targetId ? { ...item, quantity: newQuantity } : item
         );
-      } else { // 数量が0以下なら商品をカートから削除
+      } else {
         return prevCart.filter(item => item.id !== targetId);
       }
     });
