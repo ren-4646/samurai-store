@@ -78,6 +78,7 @@ export default async function ProductsPage({
             <Pagination
                 currentPage={productsPageData.pagination.currentPage}
                 totalPages={productsPageData.pagination.totalPages}
+                basePath="/products"
             />}
         </section>
         </main>

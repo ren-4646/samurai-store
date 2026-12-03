@@ -68,7 +68,7 @@ export default function ProductForm({
 
   return (
     <form
-      onSubmit={onSubmit} encType="multipart/form-data" 
+      onSubmit={onSubmit} encType="multipart/form-data"
       className="w-full space-y-6 p-8 bg-white shadow-lg rounded-xl"
     >
       <label className={labelStyle} htmlFor="name">

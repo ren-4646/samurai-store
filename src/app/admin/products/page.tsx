@@ -55,6 +55,9 @@ export default async function AdminProductsPage({
       <div className="container mx-auto px-4 py-8">
         <h1 className="text-center">商品一覧</h1>
         <div className="flex justify-end mb-4">
+          <Link href="/admin/inquiries" className="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-sm font-semibold mr-3">
+             お問い合わせ一覧
+          </Link>
           <Link href="/admin/products/register" className="bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-4 rounded-sm font-semibold">
             商品登録
           </Link>
@@ -110,6 +113,7 @@ export default async function AdminProductsPage({
           <Pagination
             currentPage={pagination.currentPage}
             totalPages={pagination.totalPages}
+            basePath="/admin/products"
           />}
         </section>
       </div>

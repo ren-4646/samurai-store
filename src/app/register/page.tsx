@@ -3,7 +3,6 @@
 import UserForm from '@/components/UserForm';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { json } from 'stream/consumers';
 
 export default function UserRegisterPage() {
     const router = useRouter();

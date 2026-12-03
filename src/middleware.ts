@@ -15,6 +15,7 @@ const authPages = [
 const adminPages = [
     '/admin/products',
     '/admin/products/register',
+    '/admin/inquiries',
 ]
 
 export async function middleware(request:NextRequest) {

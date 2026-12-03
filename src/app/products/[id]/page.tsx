@@ -4,9 +4,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { type ProductData } from '@/types/product';
 import { type ReviewsResponse } from '@/types/review';
-import { isLoggedIn } from '@/lib/auth';
+import { AUTH_TOKEN, isLoggedIn } from '@/lib/auth';
 import CartControls from '@/app/products/[id]/CartControls';
 import ReviewControls from '@/app/products/[id]/ReviewControls';
+import { cookies } from 'next/headers';
 
 type Product = ProductData;
 
@@ -52,7 +53,7 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
 
     const [product, reviewsRespose] = await Promise.all([
       getProduct(productId),
-      getReviews(productId),
+      getReviews(productId)
     ]);
 
     if(!product) {
@@ -79,7 +80,7 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
       ? `/uploads/${product.image_url}`
       : '/images/no-image.jpg';
 
-      const loggedIn = await isLoggedIn();
+     const loggedIn = await isLoggedIn();
 
     return (
       <main className="container mx-auto px-4 py-8">
@@ -119,9 +120,6 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
                 stock={stock}
                 loggedIn={loggedIn}
               />
-            )}
-            {loggedIn && (
-              <button className="text-teal-800 hover:underline">&#9825; お気に入り追加</button>
             )}
           </div>
         </div>

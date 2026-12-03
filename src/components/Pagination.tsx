@@ -6,17 +6,18 @@ import { useRouter, useSearchParams } from 'next/navigation';
 type PaginationProps = {
   currentPage: number;
   totalPages: number;
+  basePath: string;
 };
 
 // ページネーション共通コンポーネント
-export default function Pagination({ currentPage, totalPages }: PaginationProps) {
+export default function Pagination({ currentPage, totalPages, basePath }: PaginationProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(newPage));
-    router.push(`/products?${params.toString()}`);
+    router.push(`${basePath}?${params.toString()}`);
   };
 
    const baseClasses = 'min-w-9 h-9 rounded border border-gray-300 mx-1 cursor-pointer';

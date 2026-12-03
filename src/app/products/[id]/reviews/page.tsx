@@ -66,6 +66,7 @@ export default async function ReviewPage({
                     <Pagination
                         currentPage={reviewsPageData.pagination.currentPage}
                         totalPages={reviewsPageData.pagination.totalPages}
+                        basePath={`/products/${productId}/reviews`}
                     />
                 )}
             </section>
