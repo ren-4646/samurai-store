@@ -7,6 +7,7 @@ import { type ReviewsResponse } from '@/types/review';
 import { AUTH_TOKEN, isLoggedIn } from '@/lib/auth';
 import CartControls from '@/app/products/[id]/CartControls';
 import ReviewControls from '@/app/products/[id]/ReviewControls';
+import FavoriteControls from '@/app/products/[id]/FavoriteControls';
 import { cookies } from 'next/headers';
 
 type Product = ProductData;
@@ -40,6 +41,21 @@ async function getReviews(id:string): Promise<ReviewsResponse | []> {
   return await res.json();
 }
 
+async function getFavorites(id:string): Promise<boolean> {
+
+  // クッキーを取得
+  const cookieStore = await cookies();
+  const token = cookieStore.get(AUTH_TOKEN)?.value;
+  const headers: HeadersInit = token ? { 'Cookie': `${AUTH_TOKEN}=${token}` } : {};
+  const res = await fetch(`${process.env.BASE_URL}/api/favorites/${id}`, {
+    cache: 'no-store',
+    headers: headers,
+  });
+  if (!res.ok) return false;
+  const data: { result: boolean } = await res.json();
+  return data.result === true;
+}
+
 function displayStars(avgRating: number) {
   const rating = Math.round(avgRating);
   const filledStars = '★'.repeat(rating);
@@ -51,9 +67,10 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
     const resolvedParams = await props.params;
     const productId = resolvedParams.id;
 
-    const [product, reviewsRespose] = await Promise.all([
+    const [product, reviewsRespose, favoritesResponse] = await Promise.all([
       getProduct(productId),
-      getReviews(productId)
+      getReviews(productId),
+      getFavorites(productId),
     ]);
 
     if(!product) {
@@ -120,6 +137,9 @@ export default async function ProductDetailPage(props: ProductDetailPageProps) {
                 stock={stock}
                 loggedIn={loggedIn}
               />
+            )}
+            {loggedIn && (
+              <FavoriteControls productId={product.id} initIsFavorite={favoritesResponse} loggedIn={loggedIn} />
             )}
           </div>
         </div>
